@@ -424,7 +424,9 @@ class OrderService:
         if order is None:
             raise NotFoundError(detail={"resource": "Order", "id": order_id})
 
-        refund_amount = amount or order.total
+        refund_amount = order.total if amount is None else amount
+        if not 0 < refund_amount <= order.total:
+            raise ValidationError(message="Refund must be positive and cannot exceed the order total")
 
         await self._order_repo.update(
             order_id,
